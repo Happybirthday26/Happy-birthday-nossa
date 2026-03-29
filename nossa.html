@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>عيد ميلاد نوسة</title>
+    <style>
+        body {
+            margin: 0; padding: 0; color: #fff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden; height: 100vh; display: flex;
+            justify-content: center; align-items: center; text-align: center;
+            background-color: #000; 
+        }
+
+        .phase { 
+            display: none; flex-direction: column; align-items: center; 
+            justify-content: center; width: 100%; height: 100%; 
+            padding: 20px; box-sizing: border-box; 
+            position: absolute; top: 0; left: 0;
+            overflow: hidden;
+        }
+
+        #phase1, #phase2 { 
+            display: flex; 
+            background: linear-gradient(135deg, #ff4e50 0%, #f9d423 100%); 
+            z-index: 10;
+        }
+        #phase2 { display: none; } 
+
+        .confetti { position: absolute; width: 10px; height: 10px; border-radius: 2px; opacity: 0.9; z-index: 1; animation: fall linear infinite; }
+        @keyframes fall { to { transform: translateY(100vh) rotate(360deg); } }
+
+        .bubble {
+            position: absolute;
+            bottom: -50px; 
+            padding: 8px 18px;
+            border-radius: 50px;
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(2px);
+            font-weight: 700;
+            color: #ff4e50; 
+            box-shadow: 0 6px 18px rgba(0,0,0,0.1);
+            white-space: nowrap;
+            z-index: 5;
+            opacity: 0;
+            transform: scale(0.8);
+        }
+        @keyframes riseUpBubble { 
+            0% { transform: translateY(0) scale(0.8); opacity: 0; }
+            10% { opacity: 1; transform: translateY(-10vh) scale(1); }
+            80% { opacity: 1; }
+            100% { transform: translateY(-110vh) scale(1.1); opacity: 0; } 
+        }
+
+        .btn {
+            background: rgba(255, 255, 255, 0.3); border: 2px solid #fff; color: #fff;
+            padding: 12px 30px; border-radius: 30px; font-size: 20px; font-weight: bold;
+            cursor: pointer; transition: 0.3s; z-index: 20;
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.5);
+            display: none; position: absolute; bottom: 15%;
+        }
+        .btn:hover { background: #fff; color: #ff4e50; transform: scale(1.1); }
+
+        /* --- أنيميشن التورتة وهي بتتجاب (الجديد) --- */
+        @keyframes bringCakeIn {
+            0% { transform: translateY(80vh) scale(0.6); opacity: 0; }
+            60% { transform: translateY(-20px) scale(1.05); opacity: 1; }
+            80% { transform: translateY(10px) scale(0.98); opacity: 1; }
+            100% { transform: translateY(0) scale(1); opacity: 1; }
+        }
+        .bring-in {
+            animation: bringCakeIn 1.5s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+        }
+
+        /* أنيميشن العناوين بتاعت الصفحة التانية */
+        @keyframes dropTitle {
+            0% { transform: translateY(-50px); opacity: 0; }
+            100% { transform: translateY(0); opacity: 1; }
+        }
+        .drop-title { animation: dropTitle 1s forwards 0.5s; opacity: 0; }
+
+        @keyframes riseHint {
+            0% { transform: translateY(30px); opacity: 0; }
+            100% { transform: translateY(0); opacity: 1; }
+        }
+        .rise-hint { animation: riseHint 1s forwards 1.2s; opacity: 0; }
+
+
+        .cake-container { position: relative; width: 220px; height: 120px; margin-top: 80px; opacity: 0; /* التورتة مخفية في البداية */ }
+        
+        .cake-sponge {
+            width: 100%; height: 90px; background-color: #6d4c41; 
+            border-radius: 10px; position: absolute; bottom: 0;
+            box-shadow: inset 0 -15px rgba(0,0,0,0.2), 0 10px 20px rgba(0,0,0,0.2);
+        }
+        .cake-icing {
+            width: 100%; height: 40px; background-color: #fff;
+            border-radius: 10px 10px 5px 5px; position: absolute; top: 0; left: 0;
+        }
+        .drip { position: absolute; background-color: #fff; border-radius: 50px; bottom: -15px; }
+        .d1 { width: 30px; height: 35px; left: 10px; }
+        .d2 { width: 25px; height: 55px; left: 50px; bottom: -30px; }
+        .d3 { width: 35px; height: 25px; left: 90px; }
+        .d4 { width: 25px; height: 45px; left: 140px; bottom: -25px; }
+        .d5 { width: 30px; height: 30px; left: 180px; bottom: -10px; }
+
+        .candle-stick {
+            position: absolute; top: -50px; left: 50%; transform: translateX(-50%);
+            width: 16px; height: 60px; background: linear-gradient(to right, #f8f8f8, #e0e0e0);
+            border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.2); z-index: 9;
+        }
+        .moon-flame {
+            position: absolute; top: -45px; left: 50%; transform: translateX(-50%);
+            width: 55px; height: 55px; background: #fff; border-radius: 50%;
+            box-shadow: 0 0 20px #ffcc00, inset -5px -5px 15px rgba(0,0,0,0.1);
+            color: #ff4e50; font-size: 26px; font-weight: bold; line-height: 55px;
+            cursor: pointer; z-index: 10;
+            animation: pulseMoon 1.5s infinite alternate;
+        }
+        @keyframes pulseMoon { 0% { box-shadow: 0 0 15px #ffcc00; } 100% { box-shadow: 0 0 30px #fff, 0 0 50px #ffcc00; } }
+
+        .warp-speed { animation: hyperspaceJump 1.5s cubic-bezier(0.5, 0, 0.2, 1) forwards !important; }
+        @keyframes hyperspaceJump {
+            0% { transform: scale(1); opacity: 1; filter: blur(0); }
+            30% { transform: scale(0.8); opacity: 1; } 
+            100% { transform: scale(30); opacity: 0; filter: blur(20px); } 
+        }
+
+        #phase3 { background-color: #000; z-index: 5; }
+        canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1;}
+
+        .morph-container { position: relative; height: 150px; display: flex; justify-content: center; align-items: center; margin-top: -150px; z-index: 10;}
+        .the-object {
+            width: 120px; height: 120px; background: #f4f4f4; border-radius: 50%;
+            box-shadow: 0 0 40px #ffcc00, inset -15px -15px 30px rgba(0,0,0,0.2);
+            display: flex; justify-content: center; align-items: center;
+            transition: all 1.5s cubic-bezier(0.25, 1, 0.5, 1); 
+            color: transparent; font-size: 0px; font-weight: bold; overflow: hidden;
+            cursor: pointer;
+        }
+        .the-object.transformed {
+            width: 280px; height: 80px; background: transparent; border-radius: 0;
+            box-shadow: none; color: #fff; font-size: 60px;
+            text-shadow: 0 0 20px #fff, 0 0 40px #ffcc00; 
+        }
+
+        #shake-hint { position: absolute; bottom: 20%; font-size: 20px; font-weight: bold; color: rgba(255,255,255,0.8); animation: pulseHint 2s infinite; z-index: 10; }
+        @keyframes pulseHint { 0%, 100% { opacity: 0.5; transform: scale(1); } 50% { opacity: 1; transform: scale(1.05); } }
+
+        #clear-final-text {
+            position: absolute; bottom: 25%; width: 90%; font-size: 24px; font-weight: bold;
+            color: #fff; text-shadow: 0 0 15px #ffcc00, 0 0 5px #fff;
+            opacity: 0; transition: opacity 1.5s ease-in; z-index: 20; line-height: 1.6;
+        }
+        .heart { color: #ff3333; display: inline-block; animation: heartbeat 1s infinite; }
+        @keyframes heartbeat { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.2); } }
+    </style>
+</head>
+<body>
+
+    <div id="phase1" class="phase">
+        <div id="bubbles-layer" style="position:absolute; width:100%; height:100%; top:0; left:0; pointer-events:none; overflow: hidden;"></div>
+        <button id="btn-next" class="btn" onclick="goToPhase2()">اكتشفي السر ✨</button>
+    </div>
+
+    <div id="phase2" class="phase">
+        <h2 id="cake-title" style="text-shadow: 0 0 10px rgba(0,0,0,0.3); margin-bottom: 30px; color: #fff; z-index: 10; opacity: 0;">يلا نطفي الشمعة..</h2>
+        
+        <div class="cake-container" id="the-cake">
+            <div class="cake-sponge"></div>
+            <div class="cake-icing">
+                <div class="drip d1"></div><div class="drip d2"></div><div class="drip d3"></div><div class="drip d4"></div><div class="drip d5"></div>
+            </div>
+            <div class="candle-stick">
+                <div class="moon-flame" onclick="warpToSpace()">26</div>
+            </div>
+        </div>
+
+        <p id="cake-hint" style="margin-top: 60px; font-size: 18px; font-weight: bold; color: #fff; z-index: 10; text-shadow: 0 0 5px rgba(0,0,0,0.3); opacity: 0;">(اضغطي على القمر عشان تشوفي نفسك ✨)</p>
+    </div>
+
+    <div id="phase3" class="phase">
+        <canvas id="starsCanvas"></canvas>
+        <div class="morph-container">
+            <div id="moon-morph" class="the-object" onclick="triggerMagic()">Nossa</div>
+        </div>
+        <div id="shake-hint">هزي الموبايل (أو اضغطي ع القمر) ✨</div>
+        <div id="clear-final-text"> كل سنة وانت احلي واجمل<br>وارق بنوته في العالم <span class="heart">❤</span> </div>
+    </div>
+
+    <script>
+        window.onload = function() {
+            createConfetti();
+            startBubbles();
+        };
+
+        function createConfetti() {
+            for (let i = 0; i < 40; i++) {
+                let conf = document.createElement('div');
+                conf.className = 'confetti';
+                let hue = Math.floor(Math.random() * 360);
+                conf.style.background = `hsl(${hue}, 80%, 65%)`;
+                conf.style.left = Math.random() * 100 + 'vw';
+                conf.style.animationDuration = (Math.random() * 3 + 2) + 's';
+                document.getElementById('phase1').appendChild(conf);
+            }
+        }
+
+        function startBubbles() {
+            const texts = ["أجمل من رأت عيني ✨", "صوتك بيسحرني 🎶", "وجودك بيحلي أيامي 🌹", "أجمل نوسة في الكون 👑"];
+            const layer = document.getElementById('bubbles-layer');
+            let count = 0;
+
+            let interval = setInterval(() => {
+                if(count >= 8) { 
+                    clearInterval(interval);
+                    setTimeout(() => { document.getElementById('btn-next').style.display = 'block'; }, 1500);
+                    return; 
+                }
+                
+                let b = document.createElement('div');
+                b.className = 'bubble';
+                b.textContent = texts[Math.floor(Math.random() * texts.length)];
+                
+                b.style.left = (Math.random() * 60 + 10) + 'vw'; 
+                b.style.fontSize = (16 + Math.random() * 6) + 'px';
+                
+                let dur = (6 + Math.random() * 3).toFixed(2);
+                b.style.animation = `riseUpBubble ${dur}s linear forwards`;
+                
+                layer.appendChild(b);
+                setTimeout(() => b.remove(), dur * 1000);
+                count++;
+            }, 1200); 
+        }
+
+        function goToPhase2() {
+            document.getElementById('phase1').style.opacity = 0;
+            setTimeout(() => {
+                document.getElementById('phase1').style.display = 'none';
+                document.getElementById('phase2').style.display = 'flex';
+                document.getElementById('phase2').style.opacity = 1;
+
+                // التعديل هنا: تشغيل أنيميشن التورتة وهي "بتتجاب"
+                document.getElementById('the-cake').classList.add('bring-in');
+                document.getElementById('cake-title').classList.add('drop-title');
+                document.getElementById('cake-hint').classList.add('rise-hint');
+            }, 500);
+        }
+
+        function warpToSpace() {
+            if (navigator.vibrate) navigator.vibrate([200, 100, 400]);
+
+            const phase2 = document.getElementById('phase2');
+            phase2.style.background = "#000"; 
+            document.getElementById('the-cake').classList.add('warp-speed');
+            
+            setTimeout(() => {
+                phase2.style.display = 'none';
+                document.getElementById('phase3').style.display = 'flex';
+                initFloatingStars();
+                if (window.DeviceMotionEvent) {
+                    window.addEventListener('devicemotion', handleShake, false);
+                }
+            }, 1500);
+        }
+
+        let particles = [];
+        let isMagicTriggered = false;
+        let animationFrameId;
+        const canvas = document.getElementById('starsCanvas');
+        const ctx = canvas.getContext('2d');
+
+        function initFloatingStars() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            particles = [];
+
+            ctx.fillStyle = "white";
+            let fontSize = Math.min(window.innerWidth / 12, 20); 
+            ctx.font = `bold ${fontSize}px 'Segoe UI', Tahoma, sans-serif`;
+            ctx.textAlign = "center";
+            let textY = canvas.height * 0.75 - 15; 
+            ctx.fillText("كل سنة وانت احلي واجمل", canvas.width / 2, textY);
+            ctx.fillText("وارق بنوته في العالم", canvas.width / 2, textY + 30);
+
+            const textData = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+            ctx.clearRect(0, 0, canvas.width, canvas.height); 
+
+            for (let y = 0; y < canvas.height; y += 4) {
+                for (let x = 0; x < canvas.width; x += 4) {
+                    const alpha = textData[(y * canvas.width + x) * 4 + 3];
+                    if (alpha > 128) {
+                        particles.push({
+                            x: Math.random() * canvas.width, 
+                            y: Math.random() * canvas.height,
+                            vx: (Math.random() - 0.5) * 1, 
+                            vy: (Math.random() - 0.5) * 1,
+                            baseX: x, baseY: y,
+                            size: Math.random() * 1.5 + 0.5, 
+                            speed: Math.random() * 0.04 + 0.02 
+                        });
+                    }
+                }
+            }
+            animateStars();
+        }
+
+        function animateStars() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = '#ffcc00'; 
+            
+            let allSettled = true;
+
+            particles.forEach(p => {
+                if (!isMagicTriggered) {
+                    p.x += p.vx; p.y += p.vy;
+                    if(p.x < 0) p.x = canvas.width; if(p.x > canvas.width) p.x = 0;
+                    if(p.y < 0) p.y = canvas.height; if(p.y > canvas.height) p.y = 0;
+                    allSettled = false; 
+                } else {
+                    let dx = p.baseX - p.x; let dy = p.baseY - p.y;
+                    p.x += dx * p.speed; p.y += dy * p.speed;
+                    if (Math.abs(dx) > 1 || Math.abs(dy) > 1) { allSettled = false; }
+                }
+                ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill();
+            });
+
+            if (!allSettled || !isMagicTriggered) {
+                animationFrameId = requestAnimationFrame(animateStars);
+            }
+        }
+
+        let lastX, lastY, lastZ;
+        let lastUpdate = 0;
+        const shakeThreshold = 15;
+
+        function handleShake(event) {
+            if (isMagicTriggered) return;
+            let acceleration = event.accelerationIncludingGravity;
+            if (!acceleration) return;
+            let currentTime = new Date().getTime();
+            if ((currentTime - lastUpdate) > 100) {
+                let diffTime = (currentTime - lastUpdate);
+                lastUpdate = currentTime;
+                let x = acceleration.x; let y = acceleration.y; let z = acceleration.z;
+                let speed = Math.abs(x + y + z - lastX - lastY - lastZ) / diffTime * 10000;
+                if (speed > shakeThreshold) { triggerMagic(); }
+                lastX = x; lastY = y; lastZ = z;
+            }
+        }
+
+        function triggerMagic() {
+            if (isMagicTriggered) return;
+            isMagicTriggered = true; 
+
+            if (navigator.vibrate) navigator.vibrate([400, 100, 400, 100, 1000]);
+
+            document.getElementById('shake-hint').style.display = 'none';
+            document.getElementById('moon-morph').classList.add('transformed');
+
+            setTimeout(() => {
+                document.getElementById('clear-final-text').style.opacity = 1;
+                canvas.style.transition = "opacity 1.5s";
+                canvas.style.opacity = 0; 
+            }, 2500); 
+        }
+    </script>
+</body>
+</html>
